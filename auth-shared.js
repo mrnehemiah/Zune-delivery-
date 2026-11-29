@@ -15,7 +15,6 @@ export async function assertActiveDriverAccount(user){
 export async function completeDriverSetup(user){
  const meta=user.user_metadata||{};
  const base=await assertActiveDriverAccount(user);
- if(baseError)throw baseError;
  if(base?.role==='admin')return {admin:true};
  if(!base)throw new Error('Wasifu wa msingi haujapatikana. Wasiliana na msaada wa ZUNE Delivery.');
  const {error:profileUpdateError}=await db.from('profiles').update({
