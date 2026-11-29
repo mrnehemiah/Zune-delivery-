@@ -10,10 +10,7 @@ export async function verifyOptionalMfa(supabase) {
   const challenge = await supabase.auth.mfa.challenge({ factorId: factor.id });
   if (challenge.error) throw challenge.error;
   const code = window.prompt("2FA imewashwa. Ingiza msimbo wa tarakimu 6 kutoka Authenticator:");
-  if (!code) {
-    await supabase.auth.signOut({ scope: "local" });
-    throw new Error("Uthibitishaji wa 2FA umeghairiwa. Ingia tena ili kuendelea.");
-  }
+  if (!code) { await supabase.auth.signOut({ scope: "local" }); throw new Error("Uthibitishaji wa 2FA umeghairiwa. Ingia tena ili kuendelea."); }
   const verified = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.data.id, code: String(code).trim() });
   if (verified.error) throw verified.error;
   const aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -21,7 +18,6 @@ export async function verifyOptionalMfa(supabase) {
   if (aal.data?.currentLevel !== "aal2") throw new Error("2FA haijathibitishwa kikamilifu. Jaribu tena.");
   return { enabled: true };
 }
-
 export async function mountOptionalMfa(container, supabase) {
   if (!container) return;
   const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -30,9 +26,7 @@ export async function mountOptionalMfa(container, supabase) {
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error) throw error;
     const factors = (data?.totp || []).filter(item => item.status === "verified");
-    container.innerHTML = factors.length
-      ? '<p><b>2FA imewashwa</b> — utaombwa msimbo unapowasha session mpya.</p><button type="button" data-mfa-disable>Zima 2FA</button>'
-      : '<p>2FA ni hiari. Washa Authenticator kuongeza ulinzi wa akaunti yako.</p><button type="button" data-mfa-enable>Washa 2FA</button>';
+    container.innerHTML = factors.length ? '<p><b>2FA imewashwa</b> — utaombwa msimbo unapowasha session mpya.</p><button type="button" data-mfa-disable>Zima 2FA</button>' : '<p>2FA ni hiari. Washa Authenticator kuongeza ulinzi wa akaunti yako.</p><button type="button" data-mfa-enable>Washa 2FA</button>';
     container.querySelector("[data-mfa-enable]")?.addEventListener("click", enroll);
     container.querySelector("[data-mfa-disable]")?.addEventListener("click", () => disable(factors[0]));
   };
@@ -46,7 +40,7 @@ export async function mountOptionalMfa(container, supabase) {
       container.querySelector("[data-mfa-cancel]").onclick = async () => { await supabase.auth.mfa.unenroll({ factorId: data.id }); await render(); };
       container.querySelector("[data-mfa-confirm]").onclick = async () => {
         const code = container.querySelector("[data-mfa-code]").value.trim();
-        if (!/^\\d{6}$/.test(code)) { alert("Ingiza msimbo sahihi wa tarakimu 6."); return; }
+        if (!/^\d{6}$/.test(code)) { alert("Ingiza msimbo sahihi wa tarakimu 6."); return; }
         const result = await supabase.auth.mfa.verify({ factorId: data.id, challengeId: challenge.data.id, code });
         if (result.error) { alert(result.error.message); return; }
         await render();
