@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="sw">
 <head>
+<script type="module">
+import { enforceZuneServiceAccess } from "./zune-service-guard.js?v=20261129-global-lock";
+await enforceZuneServiceAccess();
+</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d39">
 <meta name="description" content="ZUNE Delivery Driver Portal — simamia kazi zako za delivery, safari na mapato sehemu moja.">
 <title>ZUNE Delivery | Driver Portal</title>
