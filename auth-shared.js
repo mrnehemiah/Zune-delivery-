@@ -2,10 +2,19 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 export const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'zune-delivery-driver-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 export const $=s=>document.querySelector(s);
 export function showMessage(message,isError=false){const el=$('#authMessage');if(!el)return;el.textContent=message;el.classList.remove('hidden','error');if(isError)el.classList.add('error');}
+export async function assertActiveDriverAccount(user){
+ if(!user?.id)return null;
+ const {data:profile,error}=await db.from('profiles').select('role,account_status,removed_at').eq('id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!profile||(profile.account_status&&profile.account_status!=='active')||profile.removed_at){
+  await db.auth.signOut({scope:'local'});
+  throw new Error('Akaunti hii imesimamishwa au imeondolewa kwa muda. Wasiliana na ZUNE Support au Admin.');
+ }
+ return profile;
+}
 export async function completeDriverSetup(user){
  const meta=user.user_metadata||{};
- const {data:base,error:baseError}=await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
- if(baseError)throw baseError;
+ const base=await assertActiveDriverAccount(user);
  if(base?.role==='admin')return {admin:true};
  if(!base)throw new Error('Wasifu wa msingi haujapatikana. Wasiliana na msaada wa ZUNE Delivery.');
  const {error:profileUpdateError}=await db.from('profiles').update({

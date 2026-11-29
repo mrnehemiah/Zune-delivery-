@@ -1,5 +1,6 @@
 import { enforceZuneServiceAccess } from "./zune-service-guard.js";
 await enforceZuneServiceAccess();
+import { assertActiveDriverAccount } from "./auth-shared.js";
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2.119.0';
 const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'zune-delivery-driver-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,6 +15,7 @@ let lang='sw';
 async function init(){
  const{data:{session},error:ae}=await db.auth.getSession();if(ae)throw ae;if(!session){location.replace('./login.html');return}
  const user=session.user;
+ await assertActiveDriverAccount(user);
  const [{data:driver,error:de},{data:app,error:ape},{data:docs,error:dce},{data:jobs,error:je}]=await Promise.all([
  db.from('delivery_driver_profiles').select('user_id,full_name,phone_number,vehicle_type,vehicle_registration,license_number,status,rejection_reason,profile_photo_path').eq('user_id',user.id).maybeSingle(),
  db.from('delivery_driver_applications').select('status,review_note').eq('user_id',user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle(),
