@@ -1,3 +1,5 @@
+import { enforceZuneServiceAccess } from "./zune-service-guard.js";
+await enforceZuneServiceAccess();
 import { verifyOptionalMfa } from "./mfa-optional.js";
 import {db,$,showMessage,completeDriverSetup,goDashboard} from './auth-shared.js';
 const form=$('#loginForm');
