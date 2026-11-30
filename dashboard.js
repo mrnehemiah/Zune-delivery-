@@ -13,7 +13,14 @@ let lang='sw';
 async function init(){
  const{data:{session},error:ae}=await db.auth.getSession();if(ae)throw ae;if(!session){location.replace('./login.html');return}
  const user=session.user;
- await assertActiveDriverAccount(user);
+ const profile=await assertActiveDriverAccount(user);
+ if(profile?.role==='admin'){
+  const {error:auditError}=await db.rpc('zune_record_system_access',{p_system_key:'delivery',p_access_mode:'admin_view'});if(auditError)throw auditError;
+  const {data:overview,error:overviewError}=await db.rpc('zune_admin_delivery_workspace_overview');if(overviewError)throw overviewError;
+  const m=overview||{},n=v=>new Intl.NumberFormat('en-TZ').format(Number(v)||0);
+  document.querySelector('.dashboard-frame').innerHTML='<main style="width:min(1100px,100%);margin:0 auto;padding:clamp(20px,5vw,48px);color:#f3f7fb"><p style="letter-spacing:2px;color:#80d8ed;font-size:11px;font-weight:900">ZUNE DELIVERY · ADMIN VIEW</p><h1 style="font-size:clamp(28px,5vw,42px);margin:12px 0">Delivery Workspace Overview</h1><p style="color:#aebdce;line-height:1.8">Unaangalia mfumo wa Delivery kama Admin. Hujabadilishwa kuwa Driver; huna dereva profile, kazi binafsi au mapato ya dereva.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:28px 0">'+[['Madereva wote',m.drivers_total],['Madereva hai',m.drivers_active],['Maombi pending',m.applications_pending],['Nyaraka pending',m.documents_pending],['Delivery zinazoendelea',m.deliveries_active],['Delivery zilizokamilika',m.deliveries_completed]].map(([label,value])=>'<article style="padding:20px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff0a"><small style="color:#aebdce">'+label+'</small><strong style="display:block;font-size:30px;margin-top:10px">'+n(value)+'</strong></article>').join('')+'</div><section style="padding:22px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff08"><h2>Admin View · Read-only</h2><p style="color:#aebdce;line-height:1.8">Muhtasari huu ni wa ukaguzi. Kwa kuidhinisha madereva, kukagua nyaraka, kusimamia malipo na kazi, tumia ZUNE Admin Control Center.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a href="https://mrnehemiah.github.io/admin/" style="padding:13px 18px;border-radius:12px;background:#d7b66d;color:#14251d;font-weight:800;text-decoration:none">Fungua Admin Control Center ↗</a><a href="https://mrnehemiah.github.io/zuneacts/" style="padding:13px 18px;border-radius:12px;border:1px solid #ffffff35;color:#fff;text-decoration:none">Seller Workspace ↗</a></div></section></main>';
+  return;
+ }
  const [{data:driver,error:de},{data:app,error:ape},{data:docs,error:dce},{data:jobs,error:je}]=await Promise.all([
  db.from('delivery_driver_profiles').select('user_id,full_name,phone_number,vehicle_type,vehicle_registration,license_number,status,rejection_reason,profile_photo_path').eq('user_id',user.id).maybeSingle(),
  db.from('delivery_driver_applications').select('status,review_note').eq('user_id',user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle(),

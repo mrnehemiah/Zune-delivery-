@@ -75,6 +75,20 @@ export async function enforceZuneServiceAccess() {
     }
   }
 
+  // Verified Admin sessions may enter Delivery Admin View even if driver service is paused.
+  if (token) {
+    try {
+      const adminResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/zune_is_admin", {
+        method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: "{}", cache: "no-store"
+      });
+      if (adminResponse.ok && await adminResponse.json() === true) {
+        document.documentElement.style.visibility = "visible";
+        return true;
+      }
+    } catch (_) {}
+  }
+
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     const controller = new AbortController();
