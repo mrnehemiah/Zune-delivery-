@@ -1,5 +1,3 @@
-import { enforceZuneServiceAccess } from "./zune-service-guard.js";
-await enforceZuneServiceAccess();
 import { assertActiveDriverAccount } from "./auth-shared.js";
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2.119.0';
 const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'zune-delivery-driver-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
