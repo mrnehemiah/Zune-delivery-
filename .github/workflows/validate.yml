@@ -16,6 +16,9 @@ jobs:
           node-version: 22
       - name: Validate JavaScript syntax
         run: |
-          for file in *.js; do
-            node --input-type=module --check < "$file"
-          done
+          find . -type f -name '*.js' -not -path './android-app/*' -print0 |
+            while IFS= read -r -d '' file; do
+              node --input-type=module --check < "$file"
+            done
+      - name: Run authentication regression tests
+        run: node --test tests/*.test.mjs

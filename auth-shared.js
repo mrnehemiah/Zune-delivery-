@@ -1,5 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
-export const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'sb-rpkogiieegqgxqbzwxwo-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+const DRIVER_AUTH_STORAGE_KEY = 'zune-delivery-driver-auth';
+const SHARED_AUTH_STORAGE_KEY = 'sb-rpkogiieegqgxqbzwxwo-auth-token';
+
+// Keep the existing cross-app Admin session available to Delivery while using
+// the same storage key as every Driver workspace page.
+try {
+ const currentDriverSession = localStorage.getItem(DRIVER_AUTH_STORAGE_KEY);
+ const sharedAccountSession = localStorage.getItem(SHARED_AUTH_STORAGE_KEY);
+ if (!currentDriverSession && sharedAccountSession) {
+  localStorage.setItem(DRIVER_AUTH_STORAGE_KEY, sharedAccountSession);
+ }
+} catch (_) {}
+
+export const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:DRIVER_AUTH_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 export const $=s=>document.querySelector(s);
 export function showMessage(message,isError=false){const el=$('#authMessage');if(!el)return;el.textContent=message;el.classList.remove('hidden','error');if(isError)el.classList.add('error');}
 export async function assertActiveDriverAccount(user){
@@ -17,14 +31,6 @@ export async function completeDriverSetup(user){
  const base=await assertActiveDriverAccount(user);
  if(base?.role==='admin')return {admin:true};
  if(!base)throw new Error('Wasifu wa msingi haujapatikana. Wasiliana na msaada wa ZUNE Delivery.');
- const {error:profileUpdateError}=await db.from('profiles').update({
-  full_name:meta.full_name||user.email,
-  phone_number:meta.phone_number||null,
-  date_of_birth:meta.date_of_birth||null,
-  gender:meta.gender||null,
-  residential_address:[meta.residential_area,meta.district,meta.region].filter(Boolean).join(', ')||null
- }).eq('id',user.id);
- if(profileUpdateError)throw profileUpdateError;
  const {data:existing,error:profileReadError}=await db.from('delivery_driver_profiles').select('user_id,status').eq('user_id',user.id).maybeSingle();
  if(profileReadError)throw profileReadError;
  if(!existing){
