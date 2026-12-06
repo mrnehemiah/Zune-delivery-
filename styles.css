@@ -3,3 +3,34 @@
 
 /* Welcome splash with animated delivery vehicle */
 .welcome-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0d8b65,#064532 72%);color:#fff;transition:opacity .45s ease,visibility .45s ease}.welcome-screen.leaving{opacity:0;visibility:hidden;pointer-events:none}.welcome-content{width:min(100%,520px);text-align:center}.welcome-logo{font-size:clamp(25px,7vw,38px);font-weight:800;letter-spacing:.12em;color:#c8f6df}.welcome-kicker{font-size:11px;letter-spacing:.3em;font-weight:800;color:#8be0b8;margin:28px 0 12px}.welcome-content h1{font-size:clamp(34px,8vw,54px);line-height:1.08;margin:0}.welcome-content h1 span{display:block;color:#a9f0d0}.welcome-copy{font-size:17px;color:#e0f4e9;margin:18px 0 34px}.moving-road{height:76px;position:relative;margin:0 auto 28px;max-width:310px;overflow:hidden}.moving-vehicle{position:absolute;left:8px;bottom:17px;font-size:42px;filter:drop-shadow(0 5px 4px #002d2080);animation:deliveryDrive 2.6s ease-in-out infinite alternate}.road-line{position:absolute;left:0;right:0;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,#d8f6e7 0 25px,transparent 25px 43px);animation:roadMove .55s linear infinite}.welcome-start{border:0;border-radius:14px;background:#e0f7eb;color:#075b40;padding:15px 30px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px #002f2050}.welcome-start span{margin-left:12px}@keyframes deliveryDrive{from{transform:translateX(0)}to{transform:translateX(205px)}}@keyframes roadMove{to{background-position:-43px 0}}@media(prefers-reduced-motion:reduce){.moving-vehicle,.road-line{animation:none}.welcome-screen{transition:none}}
+
+
+/* ZUNE Delivery — all-device responsive foundation */
+html{width:100%;min-width:320px;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+img,video,canvas,iframe{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0}
+.shell{width:100%;max-width:1120px;min-width:0}
+.panel,.application-card,.summary-grid>div{min-width:0;max-width:100%}
+@media(min-width:721px) and (max-width:1050px){
+ .shell{padding:26px 18px}
+ .auth-grid{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:20px}
+}
+@media(max-width:720px){
+ .topbar{height:auto;min-height:60px;padding:12px 14px;gap:10px;flex-wrap:wrap}
+ .shell{padding:18px 13px}
+ .hero{padding:25px 20px;gap:12px}
+ .hero-mark{font-size:clamp(52px,16vw,90px);margin:0}
+ .auth-grid{grid-template-columns:minmax(0,1fr);gap:15px}
+ .panel{padding:18px}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact{grid-template-columns:minmax(0,1fr)}
+ .row-between{align-items:flex-start;flex-wrap:wrap}
+ footer{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:390px){
+ .shell{padding-inline:10px}
+ .hero{padding:20px 15px}
+ .summary-grid{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:15px}
+}
