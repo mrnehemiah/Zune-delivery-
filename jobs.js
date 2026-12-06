@@ -1,4 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {getZuneDriverQueue} from './zune-api-client.js';
 const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'zune-delivery-driver-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const root=document.querySelector('#driverJobs'),notice=document.querySelector('#jobsNotice');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,7 +99,7 @@ function sendGps(id){if(!navigator.geolocation)return;navigator.geolocation.getC
 async function load(){
  if(loading)return;loading=true;
  try{const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;if(!user){root.innerHTML='<div class="jobs-empty"><h3>Ingia kwanza</h3><p>Ingia kwenye akaunti yako ya dereva ili kuona oda ulizopangiwa.</p><a class="primary" href="./login.html">Fungua ukurasa wa kuingia</a></div>';return;}
- const {data,error}=await db.rpc('zune_delivery_driver_queue');if(error)throw error;rows=await Promise.all((data||[]).map(async d=>{const[{data:orderNumber,error:orderNumberError},{data:deliveryItems,error:itemsError}]=await Promise.all([db.rpc('zune_delivery_driver_order_numbers',{p_delivery_id:d.delivery_id}),db.rpc('zune_delivery_driver_items',{p_delivery_id:d.delivery_id})]);if(orderNumberError)console.warn('Delivery Order ID:',orderNumberError.message);if(itemsError)console.warn('Delivery items:',itemsError.message);return {...d,order_number:orderNumber||null,delivery_items:Array.isArray(deliveryItems)?deliveryItems:[]};}));render();document.querySelector('#lastUpdated').textContent='Imesasishwa '+new Date().toLocaleTimeString('sw-TZ',{hour:'2-digit',minute:'2-digit'});notice.classList.add('hidden');
+ const data=await getZuneDriverQueue(db);rows=await Promise.all((data||[]).map(async d=>{const[{data:orderNumber,error:orderNumberError},{data:deliveryItems,error:itemsError}]=await Promise.all([db.rpc('zune_delivery_driver_order_numbers',{p_delivery_id:d.delivery_id}),db.rpc('zune_delivery_driver_items',{p_delivery_id:d.delivery_id})]);if(orderNumberError)console.warn('Delivery Order ID:',orderNumberError.message);if(itemsError)console.warn('Delivery items:',itemsError.message);return {...d,order_number:orderNumber||null,delivery_items:Array.isArray(deliveryItems)?deliveryItems:[]};}));render();document.querySelector('#lastUpdated').textContent='Imesasishwa '+new Date().toLocaleTimeString('sw-TZ',{hour:'2-digit',minute:'2-digit'});notice.classList.add('hidden');
  }finally{loading=false;}
 }
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();}));
