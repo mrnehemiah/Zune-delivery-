@@ -70,3 +70,28 @@ body.driver-dashboard{background:radial-gradient(ellipse at 85% 0%,#e4f2ff 0,tra
 @media(max-width:760px){.driver-dashboard .topbar{height:62px;padding:0 14px}.workspace-label{display:none}.dashboard-frame{display:block;min-height:0}.desktop-sidebar{display:none}.driver-dashboard .shell{padding:15px 13px 100px}.driver-dashboard .hero{min-height:242px;padding:24px 20px;border-radius:21px}.driver-dashboard .hero h1{font-size:29px;max-width:78%}.driver-dashboard .hero-copy{position:relative;z-index:2}.hero-art{right:-45px;top:58%;transform:translateY(-50%) scale(.78);opacity:.65}.hero-shortcuts{margin-top:18px;max-width:80%;gap:8px}.hero-cta,.hero-secondary{padding:10px 11px;font-size:9px}.section-heading{margin-top:22px}.section-heading h2{font-size:17px}.live-label{font-size:8px}.driver-dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.driver-dashboard .stat{min-height:108px;padding:13px;grid-template-columns:37px minmax(0,1fr);column-gap:9px;border-radius:15px}.stat-icon-3d{width:36px;height:36px;border-radius:12px}.stat-icon-3d svg{width:19px;height:19px}.driver-dashboard .stat span{font-size:9px}.driver-dashboard .stat strong{font-size:19px}.quick-grid{grid-template-columns:1fr 1fr;gap:9px}.quick-card{padding:12px 10px;gap:9px;border-radius:15px}.quick-icon{width:37px;height:37px;flex-basis:37px;border-radius:12px}.quick-icon svg{width:19px;height:19px}.quick-card b{font-size:10px}.quick-card small{font-size:8px}.driver-dashboard .layout{grid-template-columns:1fr}.right-rail{grid-template-columns:1fr}.driver-dashboard .panel{padding:16px;border-radius:16px}.driver-dashboard .panel-head{align-items:flex-start}.driver-dashboard footer{flex-direction:column;padding-bottom:8px}.mobile-bottom-nav{position:fixed;z-index:50;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));height:68px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:5px;background:linear-gradient(145deg,#142f53f7,#081a35f7);backdrop-filter:blur(18px);border:1px solid #ffffff2c;border-radius:19px;box-shadow:0 12px 35px #0b1c3580,inset 0 1px #ffffff20}.mobile-bottom-nav a{height:55px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-decoration:none;color:#aebed2;border-radius:13px}.mobile-bottom-nav a .nav-3d{width:29px;height:27px;flex-basis:27px;border:0;border-radius:9px;background:transparent;box-shadow:none;color:#a9c3df}.mobile-bottom-nav a .nav-3d svg{width:18px;height:18px}.mobile-bottom-nav a small{font-size:9px;font-weight:800}.mobile-bottom-nav a.active{background:linear-gradient(145deg,#28598c,#173b68);color:#fff;box-shadow:0 3px 0 #0a1a32,inset 0 1px #ffffff25}.mobile-bottom-nav a.active .nav-3d{color:#65e1fa}}
 @media(max-width:380px){.driver-dashboard .hero h1{font-size:25px}.hero-art{right:-65px;opacity:.48}.hero-shortcuts{max-width:86%}.quick-card{gap:7px;padding:10px 8px}.quick-card>i{display:none}}
 @media(prefers-reduced-motion:reduce){.hero-cube{animation:none}.nav-link,.quick-card,.driver-dashboard .stat{transition:none}}
+
+
+/* Driver workspace — tablet and desktop fluidity */
+.driver-dashboard,.driver-dashboard .layout,.driver-dashboard main{min-width:0;max-width:100%}
+.driver-dashboard img,.driver-dashboard video,.driver-dashboard iframe{max-width:100%}
+.driver-dashboard .table-wrap,.driver-dashboard .table-responsive{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:761px) and (max-width:1100px){
+ .driver-dashboard .layout{grid-template-columns:minmax(0,1fr) minmax(250px,.72fr)!important;gap:16px}
+ .driver-dashboard .content{padding-inline:20px}
+ .driver-dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .driver-dashboard{width:100%;overflow-x:clip}
+ .driver-dashboard .content,.driver-dashboard main{padding-left:13px!important;padding-right:13px!important}
+ .driver-dashboard .hero{padding:22px 17px;gap:10px}
+ .driver-dashboard .layout,.driver-dashboard .right-rail{grid-template-columns:minmax(0,1fr)!important}
+ .driver-dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .driver-dashboard .panel{min-width:0;padding:14px}
+ .driver-dashboard .mobile-bottom-nav{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:auto}
+}
+@media(max-width:390px){
+ .driver-dashboard .content,.driver-dashboard main{padding-inline:10px!important}
+ .driver-dashboard .stats{gap:8px}
+ .driver-dashboard .stat{padding:10px}
+}
