@@ -1,4 +1,5 @@
 import { assertActiveDriverAccount } from "./auth-shared.js";
+import { getZuneDriverQueue } from "./zune-api-client.js";
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2.119.0';
 const db=createClient('https://rpkogiieegqgxqbzwxwo.supabase.co','sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf',{auth:{storageKey:'zune-delivery-driver-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +26,7 @@ async function init(){
  db.from('delivery_driver_profiles').select('user_id,full_name,phone_number,vehicle_type,vehicle_registration,license_number,status,rejection_reason,profile_photo_path').eq('user_id',user.id).maybeSingle(),
  db.from('delivery_driver_applications').select('status,review_note').eq('user_id',user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle(),
  db.from('delivery_driver_documents').select('document_type,status,expiry_date,review_note').eq('user_id',user.id),
- db.rpc('zune_delivery_driver_queue')]);
+ getZuneDriverQueue(db).then(data=>({data,error:null}),error=>({data:null,error}))]);
  if(de)throw de;if(ape)throw ape;if(dce)throw dce;if(je)console.warn('Driver queue eligibility:',je.message);const queueError=je?.message||null;
  if(!driver){notice(tr('Wasifu wa dereva haujapatikana.','Driver profile was not found.'),true);return}
  const status=driver.status||app?.status||'pending',name=driver.full_name||user.email;
