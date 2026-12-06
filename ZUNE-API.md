@@ -44,3 +44,20 @@ Owns driver onboarding state, assigned delivery jobs, pickup/drop-off workflow, 
 
 ### Data access
 Use the existing Supabase client and current delivery tables/RPCs under RLS. Driver requests must be scoped to the authenticated driver; assignment and reassignment must be controlled by trusted backend logic. Validate delivery state transitions server-side and retain audit evidence for pickup, handover and completion. Do not let a browser mark an order paid or self-assign an unassigned delivery.
+
+
+## API Gateway v1 implementation status
+
+The authenticated gateway implementation is staged in the Marketplace repository at `supabase/functions/zune-api-gateway/index.ts`. It is not active until deployed to the shared Supabase project. Each repository also contains `zune-api-client.js`, a small helper that calls the gateway through its existing authenticated Supabase client.
+
+### Initial gateway routes
+All requests use the Supabase Edge Function endpoint `/functions/v1/zune-api-gateway` with a signed-in user's session. The client helper sends a JSON body containing the route.
+
+- `POST { route: "/v1/health" }` — authenticated service health response.
+- `POST { route: "/v1/me" }` — returns the authenticated user's ID, email and trusted `app_metadata.role` (never editable `user_metadata`).
+- `POST { route: "/v1/services" }` — returns the static repository ownership/capability registry; it does not expose business data.
+
+The gateway currently has a strict route allowlist, 8 KB request-body cap, sanitized error envelopes, request IDs, no-store responses, and no service-role key. It does not provide generic table access, partner API keys, per-repository rate limits, or business-operation endpoints yet.
+
+### Client integration
+Import `requestZuneApi`, `getZuneApiHealth`, `getZuneApiMe`, or `getZuneApiServices` from `zune-api-client.js` and pass the repository's existing Supabase client. Do not call it until the Edge Function has been deployed. Existing direct Supabase/Auth/Realtime features remain unchanged during this staged rollout.
