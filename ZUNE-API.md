@@ -36,7 +36,7 @@ This is the client contract label `v1`, not a claim that a new public gateway ro
 
 ## Operational status
 
-The shared Supabase project and existing Edge Functions are already present. A dedicated ZUNE API Gateway, per-repository public API keys, external partner access, and API usage dashboard are **not yet deployed**. Do not advertise those as available until implementation, security review and deployment are complete.
+The shared Supabase project and authenticated ZUNE API Gateway v1 are deployed. Per-repository public API keys, external partner access and a usage dashboard are not part of this release.
 
 ## Repository scope — Delivery
 
@@ -48,16 +48,21 @@ Use the existing Supabase client and current delivery tables/RPCs under RLS. Dri
 
 ## API Gateway v1 implementation status
 
-The authenticated gateway implementation is staged in the Marketplace repository at `supabase/functions/zune-api-gateway/index.ts`. It is not active until deployed to the shared Supabase project. Each repository also contains `zune-api-client.js`, a small helper that calls the gateway through its existing authenticated Supabase client.
+The authenticated gateway implementation is maintained in the Marketplace repository at `supabase/functions/zune-api-gateway/index.ts` and deployed to the shared Supabase project. Changes to its route set still require merge, security checks and a separately authorized production deployment. Each repository also contains `zune-api-client.js`, a small helper that calls the gateway through its existing authenticated Supabase client.
 
 ### Initial gateway routes
 All requests use the Supabase Edge Function endpoint `/functions/v1/zune-api-gateway` with a signed-in user's session. The client helper sends a JSON body containing the route.
 
 - `POST { route: "/v1/health" }` — authenticated service health response.
 - `POST { route: "/v1/me" }` — returns the authenticated user's ID, email and trusted `app_metadata.role` (never editable `user_metadata`).
-- `POST { route: "/v1/services" }` — returns the static repository ownership/capability registry; it does not expose business data.
+- `POST { route: "/v1/services" }` — returns the static repository ownership/capability registry.
+- `POST { route: "/v1/checkout/quote", params: { items, address, coupon_code? } }` — read-only checkout quote using the existing buyer-session RPC.
+- `POST { route: "/v1/seller/overview" }` — seller overview using the existing seller-identity-scoped RPC.
+- `POST { route: "/v1/delivery/driver/queue" }` — active driver assigned-delivery queue.
+- `POST { route: "/v1/delivery/seller/queue" }` — seller-owned delivery queue.
+- `POST { route: "/v1/delivery/buyer/tracking", params: { delivery_id } }` — buyer-owned delivery tracking.
 
-The gateway currently has a strict route allowlist, 8 KB request-body cap, sanitized error envelopes, request IDs, no-store responses, and no service-role key. It does not provide generic table access, partner API keys, per-repository rate limits, or business-operation endpoints yet.
+The gateway enforces a strict route allowlist, an 8 KB request-body cap, parameter validation, sanitized error envelopes, request IDs and no-store responses. It forwards the caller's JWT to existing RPCs, uses only the publishable key, and does not expose generic table CRUD or partner API keys.
 
 ### Client integration
-Import `requestZuneApi`, `getZuneApiHealth`, `getZuneApiMe`, or `getZuneApiServices` from `zune-api-client.js` and pass the repository's existing Supabase client. Do not call it until the Edge Function has been deployed. Existing direct Supabase/Auth/Realtime features remain unchanged during this staged rollout.
+Import `requestZuneApi` and the available route helpers from `zune-api-client.js`, passing the repository's existing authenticated Supabase client. The branch adds helpers for checkout quotes, seller overview, delivery queues and buyer tracking; those new routes are not live until the Gateway update is separately deployed. Existing direct Supabase/Auth/Realtime features remain unchanged during this staged rollout.
