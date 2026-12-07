@@ -13,6 +13,7 @@ const ROUTE_PARAMS = {
   "/v1/delivery/driver/queue": [],
   "/v1/delivery/seller/queue": [],
   "/v1/delivery/buyer/tracking": ["delivery_id"],
+  "/v1/delivery/admin/tracking": ["delivery_id"],
 };
 
 export async function requestZuneApi(supabase, route, params = {}) {
@@ -36,3 +37,4 @@ export const getZuneSellerOverview = (supabase) => requestZuneApi(supabase, "/v1
 export const getZuneDriverQueue = (supabase) => requestZuneApi(supabase, "/v1/delivery/driver/queue");
 export const getZuneSellerDeliveryQueue = (supabase) => requestZuneApi(supabase, "/v1/delivery/seller/queue");
 export const getZuneBuyerDeliveryTracking = (supabase, deliveryId) => requestZuneApi(supabase, "/v1/delivery/buyer/tracking", { delivery_id: deliveryId });
+export const getZuneAdminDeliveryTracking = (supabase, deliveryId) => requestZuneApi(supabase, "/v1/delivery/admin/tracking", { delivery_id: deliveryId });
