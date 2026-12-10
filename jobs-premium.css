@@ -64,3 +64,5 @@
 .jobs-proof-label input{display:block;width:100%;max-width:100%;font:inherit;font-size:13px}
 .jobs-proof-label small{font-weight:500;color:var(--muted,#64748b)}
 .jobs-proof-control .primary{width:100%}
+
+.jobs-eta-panel,.jobs-eta-readonly{display:grid;gap:8px;margin:12px 0;padding:13px;border:1px solid #cfe5d8;border-radius:14px;background:linear-gradient(135deg,#f1faf4,#fff)}.jobs-eta-panel small,.jobs-eta-readonly small{display:block;color:#718178;font-size:9px;font-weight:900;letter-spacing:.08em}.jobs-eta-panel strong,.jobs-eta-readonly strong{display:block;color:#14523d;font-size:13px;margin-top:4px}.jobs-eta-panel label{font-size:10px;font-weight:800;color:#62766b}.jobs-eta-panel input{width:100%;min-width:0;border:1px solid #d8e5dc;border-radius:10px;padding:11px;background:#fff;color:#183e30;font:inherit;font-size:12px}.jobs-eta-panel button{min-height:40px}
